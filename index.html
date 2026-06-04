@@ -684,10 +684,10 @@ footer a{color:var(--blue2);text-decoration:none}
   <div class="nav-links">
     <a href="#systems">Architecture</a>
     <a href="#engine">How T1 Works</a>
+    <a href="#rulebuilder">Rule Builder</a>
     <a href="#entities">Entities</a>
     <a href="#attributes">Attributes</a>
     <a href="#flows">Flows</a>
-    <a href="#usecases">Use Cases</a>
     <a href="#webhooks">Webhooks</a>
     <a href="#bestpractices">Best Practices</a>
     <a href="#responsibilities">Responsibilities</a>
@@ -977,6 +977,391 @@ footer a{color:var(--blue2);text-decoration:none}
     </div>
   </div>
   </div>
+</section>
+
+<!-- RULE BUILDER -->
+<section id="rulebuilder" data-reveal>
+  <div class="section-label">Campaign Logic</div>
+  <h2 class="section-title">Rule Builder</h2>
+  <p class="section-desc">Every Talon.One campaign is powered by a visual Rule Builder. KFC Thailand's marketing team configures conditions and effects in Campaign Manager — no code changes to the Integration Layer required. The Rule Engine evaluates all active campaigns against each session in real time. Try the interactive builder below, then see worked KFC TH examples.</p>
+
+  <style>
+    /* ── Rule Builder Interactive UI ── */
+    .rb-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:2rem}
+    .rb-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem}
+    .rb-header-title{font-size:0.95rem;font-weight:800}
+    .rb-reset{font-size:0.72rem;font-weight:700;background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:0.3rem 0.75rem;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .18s}
+    .rb-reset:hover{border-color:var(--blue2);color:var(--text)}
+    .rb-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+    @media(max-width:720px){.rb-body{grid-template-columns:1fr}}
+    .rb-col{padding:1.25rem 1.5rem}
+    .rb-col:first-child{border-right:1px solid var(--border)}
+    .rb-col-label{font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem}
+    .rb-if{color:#f59e0b}
+    .rb-then{color:var(--green)}
+    .rb-field{margin-bottom:1rem}
+    .rb-field-label{font-size:0.72rem;font-weight:700;color:var(--muted);margin-bottom:0.35rem}
+    .rb-select{
+      width:100%;background:var(--surface2);border:1px solid var(--border);
+      color:var(--text);border-radius:8px;padding:0.45rem 0.75rem;
+      font-size:0.8rem;font-family:'Plus Jakarta Sans',sans-serif;
+      cursor:pointer;transition:border-color .18s;outline:none;
+      appearance:none;-webkit-appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 0.75rem center;
+      padding-right:2rem;
+    }
+    .rb-select:focus{border-color:var(--blue2)}
+    [data-theme="light"] .rb-select{background-color:#f0f3fa;color:var(--text)}
+
+    /* Preview panel */
+    .rb-preview{border-top:1px solid var(--border);padding:1.25rem 1.5rem}
+    .rb-preview-label{font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.85rem}
+    .rb-rule-display{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;font-size:0.82rem;line-height:1.7}
+    .rb-clause{display:flex;align-items:flex-start;gap:0.6rem;margin-bottom:0.3rem;flex-wrap:wrap}
+    .rb-kw{font-size:0.68rem;font-weight:800;letter-spacing:0.06em;padding:0.15rem 0.5rem;border-radius:4px;flex-shrink:0;margin-top:0.1rem}
+    .rb-kw-if{background:rgba(245,158,11,0.15);color:#d97706;border:1px solid rgba(245,158,11,0.3)}
+    .rb-kw-and{background:rgba(100,116,139,0.1);color:var(--muted);border:1px solid var(--border)}
+    .rb-kw-then{background:rgba(0,229,160,0.12);color:var(--green);border:1px solid rgba(0,229,160,0.3)}
+    .rb-kw-and2{background:rgba(0,229,160,0.07);color:var(--green);border:1px solid rgba(0,229,160,0.2)}
+    .rb-val{font-family:'JetBrains Mono',monospace;font-size:0.76rem;color:var(--cyan);background:rgba(0,212,255,0.07);padding:0.15rem 0.4rem;border-radius:3px}
+
+    /* KFC TH use cases */
+    .uc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+    .uc-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+    .uc-card:hover{border-color:var(--blue2);box-shadow:0 0 20px rgba(51,120,255,0.1)}
+    .uc-card-header{padding:1rem 1.25rem 0.75rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem}
+    .uc-num{font-size:0.65rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted)}
+    .uc-title{font-size:0.92rem;font-weight:800;margin-top:0.2rem}
+    .uc-type{font-size:0.65rem;font-weight:700;padding:0.2rem 0.5rem;border-radius:4px;flex-shrink:0;white-space:nowrap}
+    .uc-t-auto{background:rgba(51,120,255,0.12);color:var(--blue2);border:1px solid rgba(51,120,255,0.25)}
+    .uc-t-event{background:rgba(168,85,247,0.1);color:var(--purple);border:1px solid rgba(168,85,247,0.25)}
+    .uc-t-seasonal{background:rgba(251,191,36,0.1);color:var(--yellow);border:1px solid rgba(251,191,36,0.25)}
+    .uc-t-store{background:rgba(0,229,160,0.1);color:var(--green);border:1px solid rgba(0,229,160,0.25)}
+    .uc-t-tier{background:rgba(0,212,255,0.1);color:var(--cyan);border:1px solid rgba(0,212,255,0.25)}
+    .uc-body{padding:0.85rem 1.25rem}
+    .uc-rule{font-size:0.78rem;line-height:1.6;margin-bottom:0.6rem}
+    .uc-rule .lbl{font-size:0.62rem;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);display:block;margin-bottom:0.15rem}
+    .uc-rule code{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--cyan)}
+    .uc-effects{display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.5rem}
+  </style>
+
+  <!-- ── INTERACTIVE RULE BUILDER ── -->
+  <div class="rb-wrap" data-reveal>
+    <div class="rb-header">
+      <div class="rb-header-title">⚙️ Interactive Campaign Rule Builder — KFC Thailand</div>
+      <button class="rb-reset" onclick="resetRB()">↺ Reset</button>
+    </div>
+    <div class="rb-body">
+      <!-- IF conditions -->
+      <div class="rb-col">
+        <div class="rb-col-label rb-if">⬡ IF — Conditions</div>
+
+        <div class="rb-field">
+          <div class="rb-field-label">Customer Tier</div>
+          <select class="rb-select" id="rb-tier" onchange="updateRB()">
+            <option value="any">Any customer</option>
+            <option value="silver">Silver tier member</option>
+            <option value="gold" selected>Gold tier member</option>
+            <option value="platinum">Platinum tier member</option>
+            <option value="new">New member (&lt;30 days)</option>
+            <option value="lapsed">Lapsed (&gt;90 days inactive)</option>
+          </select>
+        </div>
+
+        <div class="rb-field">
+          <div class="rb-field-label">Channel</div>
+          <select class="rb-select" id="rb-channel" onchange="updateRB()">
+            <option value="any" selected>Any channel</option>
+            <option value="app">App only</option>
+            <option value="pos">POS (in-store) only</option>
+            <option value="kiosk">Kiosk only</option>
+            <option value="delivery">Delivery only</option>
+          </select>
+        </div>
+
+        <div class="rb-field">
+          <div class="rb-field-label">Minimum Order Value</div>
+          <select class="rb-select" id="rb-mov" onchange="updateRB()">
+            <option value="0">No minimum</option>
+            <option value="100">฿100</option>
+            <option value="200" selected>฿200</option>
+            <option value="300">฿300</option>
+            <option value="500">฿500</option>
+          </select>
+        </div>
+
+        <div class="rb-field">
+          <div class="rb-field-label">Store Region</div>
+          <select class="rb-select" id="rb-region" onchange="updateRB()">
+            <option value="any" selected>Any region</option>
+            <option value="bangkok">Bangkok only</option>
+            <option value="central">Central region</option>
+            <option value="north">Northern region</option>
+            <option value="northeast">Northeastern region</option>
+            <option value="south">Southern region</option>
+          </select>
+        </div>
+
+        <div class="rb-field">
+          <div class="rb-field-label">Time Condition</div>
+          <select class="rb-select" id="rb-time" onchange="updateRB()">
+            <option value="any" selected>Any time</option>
+            <option value="happyhour">Happy Hour (11:00–14:00)</option>
+            <option value="weekend">Weekends only</option>
+            <option value="songkran">Songkran (Apr 13–15)</option>
+            <option value="ramadan">Ramadan period</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- THEN effects -->
+      <div class="rb-col">
+        <div class="rb-col-label rb-then">⬡ THEN — Effects</div>
+
+        <div class="rb-field">
+          <div class="rb-field-label">Points Reward</div>
+          <select class="rb-select" id="rb-points" onchange="updateRB()">
+            <option value="0">No points</option>
+            <option value="standard">Standard (1 pt / ฿1)</option>
+            <option value="2x" selected>2× multiplier</option>
+            <option value="3x">3× multiplier</option>
+            <option value="bonus100">+100 bonus pts flat</option>
+            <option value="bonus500">+500 bonus pts flat</option>
+          </select>
+        </div>
+
+        <div class="rb-field">
+          <div class="rb-field-label">Discount</div>
+          <select class="rb-select" id="rb-discount" onchange="updateRB()">
+            <option value="0" selected>No discount</option>
+            <option value="10pct">10% off order total</option>
+            <option value="15pct">15% off order total</option>
+            <option value="20pct">20% off order total</option>
+            <option value="bogo">BOGO (buy 1 get 1 free)</option>
+            <option value="freeitem">Free item (add to cart)</option>
+          </select>
+        </div>
+
+        <div class="rb-field">
+          <div class="rb-field-label">Notification</div>
+          <select class="rb-select" id="rb-notif" onchange="updateRB()">
+            <option value="0">No notification</option>
+            <option value="toast" selected>In-app toast</option>
+            <option value="banner">Homepage banner</option>
+            <option value="push">Push notification (via BRAZE)</option>
+          </select>
+        </div>
+
+        <div class="rb-field">
+          <div class="rb-field-label">Budget Cap</div>
+          <select class="rb-select" id="rb-budget" onchange="updateRB()">
+            <option value="0">No cap</option>
+            <option value="1pm">1× per customer / month</option>
+            <option value="3pm" selected>3× per customer / month</option>
+            <option value="global">Global ฿500,000 cap</option>
+          </select>
+        </div>
+
+        <div class="rb-field">
+          <div class="rb-field-label">Stackability</div>
+          <select class="rb-select" id="rb-stack" onchange="updateRB()">
+            <option value="stack" selected>Stack with other campaigns</option>
+            <option value="priority">Priority wins (best deal only)</option>
+            <option value="exclusive">Exclusive (no stacking)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generated rule preview -->
+    <div class="rb-preview">
+      <div class="rb-preview-label">→ Generated Campaign Rule Preview</div>
+      <div class="rb-rule-display" id="rb-output"></div>
+    </div>
+  </div>
+
+  <!-- ── KFC TH USE CASES ── -->
+  <div class="section-label" style="margin-top:2rem">KFC Thailand — Campaign Examples</div>
+  <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:0.5rem">Rule Builder in Action</h3>
+  <p class="section-desc" style="margin-bottom:1.5rem">Three real KFC Thailand campaign configurations showing how business rules translate into Talon.One conditions and effects.</p>
+
+  <div class="uc-grid" data-reveal>
+    <!-- UC1 -->
+    <div class="uc-card">
+      <div class="uc-card-header">
+        <div><div class="uc-num">01 · Automatic</div><div class="uc-title">Songkran 2× Points</div></div>
+        <span class="uc-type uc-t-seasonal">Seasonal</span>
+      </div>
+      <div class="uc-body">
+        <div class="uc-rule">
+          <span class="lbl">Conditions (IF)</span>
+          <code>Session.Attributes.channel == "app"</code><br>
+          <code>orderTimestamp BETWEEN Apr 13–15</code>
+        </div>
+        <div class="uc-rule">
+          <span class="lbl">Effects (THEN)</span>
+          <code>addLoyaltyPoints(2× multiplier)</code><br>
+          <code>showNotification("Songkran 2× pts!")</code>
+        </div>
+        <div class="uc-effects">
+          <span class="tag tag-blue">App only</span>
+          <span class="tag tag-cyan">Stackable</span>
+          <span class="tag tag-green">Auto-trigger</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- UC2 -->
+    <div class="uc-card">
+      <div class="uc-card-header">
+        <div><div class="uc-num">02 · Store-targeted</div><div class="uc-title">Bangkok Mall Weekend 15% Off</div></div>
+        <span class="uc-type uc-t-store">Store</span>
+      </div>
+      <div class="uc-body">
+        <div class="uc-rule">
+          <span class="lbl">Conditions (IF)</span>
+          <code>storeRegion == "bangkok"</code><br>
+          <code>storeType == "mall"</code><br>
+          <code>dayOfWeek IN [sat, sun]</code><br>
+          <code>Session.Total ≥ 200</code>
+        </div>
+        <div class="uc-rule">
+          <span class="lbl">Effects (THEN)</span>
+          <code>setDiscount(15%, sessionTotal)</code>
+        </div>
+        <div class="uc-effects">
+          <span class="tag tag-green">Min ฿200</span>
+          <span class="tag tag-blue">Weekend</span>
+          <span class="tag tag-orange">Bangkok malls</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- UC3 -->
+    <div class="uc-card">
+      <div class="uc-card-header">
+        <div><div class="uc-num">03 · Tier benefit</div><div class="uc-title">Gold BOGO Zinger</div></div>
+        <span class="uc-type uc-t-tier">Tier</span>
+      </div>
+      <div class="uc-body">
+        <div class="uc-rule">
+          <span class="lbl">Conditions (IF)</span>
+          <code>Profile.Attributes.loyaltyTier == "Gold"</code><br>
+          <code>CartItem.SKU == "KFC-TH-ZNG-001"</code><br>
+          <code>CartItem.Quantity ≥ 2</code><br>
+          <code>channel IN ["app","kiosk"]</code>
+        </div>
+        <div class="uc-rule">
+          <span class="lbl">Effects (THEN)</span>
+          <code>setDiscountPerItem(second unit free)</code>
+        </div>
+        <div class="uc-effects">
+          <span class="tag tag-cyan">Gold tier</span>
+          <span class="tag tag-blue">App + Kiosk</span>
+          <span class="tag tag-orange">BOGO</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  var rbDefaults = {
+    tier:'gold', channel:'any', mov:'200', region:'any', time:'any',
+    points:'2x', discount:'0', notif:'toast', budget:'3pm', stack:'stack'
+  };
+
+  var tierLabels   = {any:'any customer',silver:'Silver tier member',gold:'Gold tier member',platinum:'Platinum tier member',new:'new member (<30 days)',lapsed:'lapsed member (>90 days inactive)'};
+  var channelLabels= {any:null,app:'channel == "app"',pos:'channel == "pos"',kiosk:'channel == "kiosk"',delivery:'channel == "delivery"'};
+  var movLabels    = {0:null,100:'Session.Total ≥ ฿100',200:'Session.Total ≥ ฿200',300:'Session.Total ≥ ฿300',500:'Session.Total ≥ ฿500'};
+  var regionLabels = {any:null,bangkok:'storeRegion == "bangkok"',central:'storeRegion == "central"',north:'storeRegion == "north"',northeast:'storeRegion == "northeast"',south:'storeRegion == "south"'};
+  var timeLabels   = {any:null,'happyhour':'CurrentTime BETWEEN 11:00–14:00','weekend':'dayOfWeek IN [saturday, sunday]','songkran':'orderTimestamp IN Songkran (Apr 13–15)','ramadan':'orderTimestamp IN Ramadan period'};
+  var pointsLabels = {0:null,standard:'addLoyaltyPoints (1 pt / ฿1)',  '2x':'addLoyaltyPoints (2× multiplier)', '3x':'addLoyaltyPoints (3× multiplier)', bonus100:'addLoyaltyPoints (+100 flat bonus)', bonus500:'addLoyaltyPoints (+500 flat bonus)'};
+  var discLabels   = {0:null,'10pct':'setDiscount (10% off sessionTotal)','15pct':'setDiscount (15% off sessionTotal)','20pct':'setDiscount (20% off sessionTotal)',bogo:'setDiscountPerItem (buy 1 get 1 free)',freeitem:'addFreeItem (zero-cost item to cart)'};
+  var notifLabels  = {0:null,toast:'showNotification (in-app toast)',banner:'showNotification (homepage banner)',push:'trigger-webhook → BRAZE (push notification)'};
+  var budgetLabels = {0:null,'1pm':'Budget: max 1× per customer / month','3pm':'Budget: max 3× per customer / month',global:'Budget: global ฿500,000 cap'};
+  var stackLabels  = {stack:'Stackability: stacks with other campaigns',priority:'Stackability: priority wins (best deal only)',exclusive:'Stackability: exclusive (no stacking)'};
+
+  function tag(cls, text) {
+    return '<span class="rb-kw '+cls+'">'+text+'</span>';
+  }
+  function val(text) {
+    return '<span class="rb-val">'+text+'</span>';
+  }
+
+  function updateRB() {
+    var t=document.getElementById('rb-tier').value,
+        ch=document.getElementById('rb-channel').value,
+        mov=document.getElementById('rb-mov').value,
+        reg=document.getElementById('rb-region').value,
+        time=document.getElementById('rb-time').value,
+        pts=document.getElementById('rb-points').value,
+        disc=document.getElementById('rb-discount').value,
+        notif=document.getElementById('rb-notif').value,
+        bud=document.getElementById('rb-budget').value,
+        stk=document.getElementById('rb-stack').value;
+
+    var conds = [];
+    if(t !== 'any') conds.push('Profile.Attributes.loyaltyTier == ' + val('"'+t.charAt(0).toUpperCase()+t.slice(1)+'"'));
+    if(channelLabels[ch]) conds.push('Session.Attributes.channel == ' + val('"'+ch+'"'));
+    if(movLabels[mov]) conds.push('Session.Total ≥ ' + val('฿'+mov));
+    if(regionLabels[reg]) conds.push('Session.Attributes.storeRegion == ' + val('"'+reg+'"'));
+    if(timeLabels[time]) conds.push(timeLabels[time]);
+
+    var effects = [];
+    if(pointsLabels[pts]) effects.push(pointsLabels[pts]);
+    if(discLabels[disc]) effects.push(discLabels[disc]);
+    if(notifLabels[notif]) effects.push(notifLabels[notif]);
+
+    var meta = [];
+    if(budgetLabels[bud]) meta.push(budgetLabels[bud]);
+    meta.push(stackLabels[stk]);
+
+    var html = '';
+
+    // Conditions
+    if(conds.length === 0) {
+      html += '<div class="rb-clause">'+tag('rb-kw-if','IF')+'<span>All orders (no conditions set)</span></div>';
+    } else {
+      conds.forEach(function(c, i) {
+        html += '<div class="rb-clause">'+tag(i===0?'rb-kw-if':'rb-kw-and', i===0?'IF':'AND')+'<span>'+c+'</span></div>';
+      });
+    }
+
+    html += '<div style="height:0.5rem"></div>';
+
+    // Effects
+    if(effects.length === 0) {
+      html += '<div class="rb-clause">'+tag('rb-kw-then','THEN')+'<span style="color:var(--muted)">No effects selected</span></div>';
+    } else {
+      effects.forEach(function(e, i) {
+        html += '<div class="rb-clause">'+tag(i===0?'rb-kw-then':'rb-kw-and2', i===0?'THEN':'AND')+'<span>'+e+'</span></div>';
+      });
+    }
+
+    html += '<div style="height:0.5rem;border-top:1px solid var(--border);margin-top:0.5rem;padding-top:0.5rem"></div>';
+
+    // Meta
+    meta.forEach(function(m) {
+      html += '<div class="rb-clause" style="opacity:0.65"><span style="font-size:0.72rem">'+m+'</span></div>';
+    });
+
+    document.getElementById('rb-output').innerHTML = html;
+  }
+
+  function resetRB() {
+    Object.keys(rbDefaults).forEach(function(k) {
+      var el = document.getElementById('rb-'+k);
+      if(el) el.value = rbDefaults[k];
+    });
+    updateRB();
+  }
+
+  // Init on load
+  document.addEventListener('DOMContentLoaded', updateRB);
+  updateRB();
+  </script>
+
 </section>
 
 <!-- ENTITIES -->
@@ -1289,7 +1674,7 @@ footer a{color:var(--blue2);text-decoration:none}
             <table class="ent-table">
               <thead><tr><th>Event Type</th><th>Category</th><th>Triggers</th></tr></thead>
               <tbody>
-                <tr><td><code>kfc_app_registration</code></td><td>Lifecycle</td><td>Welcome bonus · referral credit</td></tr>
+                <tr><td><code>kfc_app_registration</code></td><td>Lifecycle</td><td>Welcome bonus — 50 pts on registration</td></tr>
                 <tr><td><code>kfc_review_submitted</code></td><td>Engagement</td><td>Review bonus pts (1× per order)</td></tr>
                 <tr><td><code>kfc_birthday_trigger</code></td><td>Lifecycle</td><td>Birthday voucher issuance via Mgmt API</td></tr>
                 <tr><td><code>kfc_app_login</code></td><td>Engagement</td><td>App open nudge / win-back campaign</td></tr>
@@ -1803,10 +2188,11 @@ footer a{color:var(--blue2);text-decoration:none}
   <span class="c-key">"type"</span>:        <span class="c-str">"kfc_app_registration"</span>,
   <span class="c-key">"attributes"</span>: {
     <span class="c-key">"registrationChannel"</span>: <span class="c-str">"app"</span>,
-    <span class="c-key">"referralCode"</span>:        <span class="c-str">"FRIEND-BKK42"</span>,
     <span class="c-key">"acquisitionSource"</span>:   <span class="c-str">"organic"</span>
   }
-}</pre>
+}
+<span class="c-comment">// T1 evaluates Welcome Bonus campaign:
+// → addLoyaltyPoints(50) + showNotification + trigger-webhook → BRAZE</span></pre>
         </div>
         <div class="attr-code-block" style="margin-top:0.75rem">
           <div class="attr-code-hdr"><span>POST /v2/events — win-back login example</span><span class="code-method">POST</span></div>
@@ -1994,7 +2380,7 @@ footer a{color:var(--blue2);text-decoration:none}
         <div class="fstep-body">
           <div class="fstep-actor t1">Talon.One → Integration Layer</div>
           <div class="fstep-title">T1 evaluates Welcome Bonus — returns <code>effects[]</code></div>
-          <div class="fstep-desc">T1 checks the Welcome Bonus campaign: if referral code is valid → bonus points for both referrer and referee. Returns all effects synchronously in HTTP 200.</div>
+          <div class="fstep-desc">T1 evaluates the Welcome Bonus campaign against the new profile. A 50-point welcome bonus is awarded automatically on every new registration. All effects are returned synchronously in HTTP 200.</div>
           <div class="fstep-payload">
             <div class="fstep-payload-hdr"><span>Response — HTTP 200</span><span class="code-method">200</span></div>
             <pre>{
@@ -2009,18 +2395,30 @@ footer a{color:var(--blue2);text-decoration:none}
       }
     },
     {
+      <span class="c-key">"effectType"</span>: <span class="c-str">"createCoupon"</span>,
+      <span class="c-key">"props"</span>: {
+        <span class="c-key">"value"</span>:          <span class="c-str">"WELCOME15"</span>,
+        <span class="c-key">"name"</span>:           <span class="c-str">"15% off first order"</span>,
+        <span class="c-key">"expiryDate"</span>:     <span class="c-str">"2026-07-04T23:59:59+07:00"</span>, <span class="c-comment">// 30 days</span>
+        <span class="c-key">"usageLimit"</span>:     <span class="c-num">1</span>
+      }
+    },
+    {
       <span class="c-key">"effectType"</span>: <span class="c-str">"showNotification"</span>,
-      <span class="c-key">"props"</span>: { <span class="c-key">"message"</span>: <span class="c-str">"ยินดีต้อนรับ! 50 คะแนนเครดิต"</span> }
+      <span class="c-key">"props"</span>: { <span class="c-key">"message"</span>: <span class="c-str">"ยินดีต้อนรับ! 50 คะแนน + โค้ดส่วนลด 15% สำหรับออเดอร์แรก"</span> }
     },
     {
       <span class="c-key">"effectType"</span>: <span class="c-str">"trigger-webhook"</span>,
       <span class="c-key">"props"</span>: { <span class="c-key">"webhookId"</span>: <span class="c-num">21</span> }
     }
   ]
-}</pre>
+}
+<span class="c-comment">// WELCOME15 coupon: 15% off first order
+// Valid 30 days · Single-use · Auto-issued by T1 rule</span></pre>
           </div>
           <div class="fstep-effects">
             <span class="effect-pill ep-green">addLoyaltyPoints(50)</span>
+            <span class="effect-pill ep-blue">createCoupon(WELCOME15)</span>
             <span class="effect-pill ep-cyan">showNotification</span>
             <span class="effect-pill ep-purple">trigger-webhook → BRAZE</span>
           </div>
@@ -2032,8 +2430,8 @@ footer a{color:var(--blue2);text-decoration:none}
         <div class="fstep-body">
           <div class="fstep-actor client">Integration Layer</div>
           <div class="fstep-title">Parse effects — show welcome toast, store transactionUUID</div>
-          <div class="fstep-desc">Integration Layer iterates <code>effects[]</code>, renders the Thai welcome notification in-app, and stores the <code>transactionUUID</code> for potential reversal if registration is later invalidated.</div>
-          <div class="fstep-note success">Store <code>transactionUUID: "uuid-reg-th-001"</code> in your database linked to the customer record. Required to reverse points if the account is flagged as fraudulent.</div>
+          <div class="fstep-desc">Integration Layer iterates <code>effects[]</code>, renders the Thai welcome notification in-app, stores the coupon code <code>WELCOME15</code> in the customer's coupon wallet, and stores the <code>transactionUUID</code> for potential reversal if registration is later invalidated.</div>
+          <div class="fstep-note success">Store <code>transactionUUID: "uuid-reg-th-001"</code> in your database. Display <code>WELCOME15</code> prominently in the App's coupon wallet — this is the customer's first touchpoint with KFC Rewards TH. Coupon is valid for 30 days from registration.</div>
         </div>
       </div>
 
@@ -2606,150 +3004,6 @@ footer a{color:var(--blue2);text-decoration:none}
 
 </section>
 
-<!-- USE CASES -->
-<section id="usecases" data-reveal>
-  <div class="section-label">Business Use Cases</div>
-  <h2 class="section-title">KFC Thailand — Campaign Examples</h2>
-  <p class="section-desc">Three real campaign configurations — showing how KFC Thailand business rules translate into Talon.One conditions, effects, and API payloads.</p>
-
-  <!-- UC1 -->
-  <div class="arch-wrap" data-reveal style="margin-bottom:1.5rem">
-    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap">
-      <div style="background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.25);border-radius:8px;padding:0.4rem 0.9rem;font-size:0.72rem;font-weight:700;color:var(--orange)">01</div>
-      <div>
-        <div style="font-size:1rem;font-weight:700">Songkran 2× Points — App Only · April 13–15</div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem">Automatic · App channel · Songkran festival dates · Stackable with Standard Earn</div>
-      </div>
-      <div style="display:flex;gap:0.4rem;margin-left:auto;flex-wrap:wrap">
-        <span class="tag tag-blue">Automatic</span><span class="tag tag-cyan">App only</span><span class="tag tag-green">Stackable</span>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;flex-wrap:wrap">
-      <div>
-        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem">Business Rule</div>
-        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1rem;font-size:0.8rem;line-height:1.8">
-          <div style="color:var(--muted)">IF</div>
-          <div>Session.Attributes.channel == <span class="hl-cyan">"app"</span></div>
-          <div>AND orderTimestamp BETWEEN <span class="hl-cyan">Apr 13–15 2027</span></div>
-          <div style="color:var(--muted);margin-top:0.4rem">THEN</div>
-          <div>addLoyaltyPoints <span class="hl-green">(2× multiplier)</span></div>
-        </div>
-      </div>
-      <div>
-        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem">T1 Response</div>
-        <div class="code-block" style="margin:0">
-          <pre style="font-size:0.71rem">{
-  <span class="c-key">"effects"</span>: [
-    { <span class="c-key">"effectType"</span>: <span class="c-str">"addLoyaltyPoints"</span>,
-      <span class="c-key">"ruleName"</span>:   <span class="c-str">"Standard Earn"</span>,
-      <span class="c-key">"props"</span>: { <span class="c-key">"value"</span>: <span class="c-num">149</span> } },
-    { <span class="c-key">"effectType"</span>: <span class="c-str">"addLoyaltyPoints"</span>,
-      <span class="c-key">"ruleName"</span>:   <span class="c-str">"Songkran 2x Bonus"</span>,
-      <span class="c-key">"props"</span>: { <span class="c-key">"value"</span>: <span class="c-num">149</span> } }
-  ]
-}
-<span class="c-comment">// 149 + 149 = 298 pts (2× effective rate)</span></pre>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- UC2 -->
-  <div class="arch-wrap" data-reveal style="margin-bottom:1.5rem">
-    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap">
-      <div style="background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);border-radius:8px;padding:0.4rem 0.9rem;font-size:0.72rem;font-weight:700;color:var(--cyan)">02</div>
-      <div>
-        <div style="font-size:1rem;font-weight:700">Bangkok Mall Stores — 15% Off Weekends (Min ฿200)</div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem">Automatic · Bangkok mall stores · Saturday & Sunday · Minimum order ฿200</div>
-      </div>
-      <div style="display:flex;gap:0.4rem;margin-left:auto;flex-wrap:wrap">
-        <span class="tag tag-blue">Automatic</span><span class="tag tag-orange">Store-targeted</span><span class="tag tag-cyan">Weekend</span>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-      <div>
-        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem">Business Rule</div>
-        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1rem;font-size:0.8rem;line-height:1.8">
-          <div style="color:var(--muted)">IF</div>
-          <div>Session.Attributes.storeRegion == <span class="hl-cyan">"bangkok"</span></div>
-          <div>AND Session.Attributes.storeType == <span class="hl-cyan">"mall"</span></div>
-          <div>AND dayOfWeek IN <span class="hl-cyan">[sat, sun]</span></div>
-          <div>AND Session.Total ≥ <span class="hl-yellow">200</span></div>
-          <div style="color:var(--muted);margin-top:0.4rem">THEN</div>
-          <div>setDiscount <span class="hl-green">15%</span> on sessionTotal</div>
-        </div>
-      </div>
-      <div>
-        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem">T1 Response</div>
-        <div class="code-block" style="margin:0">
-          <pre style="font-size:0.71rem">{
-  <span class="c-key">"effects"</span>: [{
-    <span class="c-key">"effectType"</span>: <span class="c-str">"setDiscount"</span>,
-    <span class="c-key">"ruleName"</span>:   <span class="c-str">"BKK Mall Weekend 15%"</span>,
-    <span class="c-key">"props"</span>: {
-      <span class="c-key">"name"</span>:  <span class="c-str">"Bangkok Mall Weekend"</span>,
-      <span class="c-key">"value"</span>: <span class="c-num">45.00</span>,   <span class="c-comment">// 15% × ฿300</span>
-      <span class="c-key">"scope"</span>: <span class="c-str">"sessionTotal"</span>
-    }
-  }]
-}
-<span class="c-comment">// Cart: ฿300 → pays ฿255</span></pre>
-        </div>
-      </div>
-    </div>
-    <div class="notice warn" style="margin-top:1rem">
-      <div class="notice-icon">⚠️</div>
-      <div>Integration Layer must pass <code>storeRegion</code>, <code>storeType</code>, and <code>orderTimestamp</code> (ICT/UTC+7) on every session call. Missing any of these will silently fail the rule conditions.</div>
-    </div>
-  </div>
-
-  <!-- UC3 -->
-  <div class="arch-wrap" data-reveal>
-    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap">
-      <div style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.25);border-radius:8px;padding:0.4rem 0.9rem;font-size:0.72rem;font-weight:700;color:var(--purple)">03</div>
-      <div>
-        <div style="font-size:1rem;font-weight:700">Gold Member Zinger BOGO — App &amp; Kiosk</div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem">Gold tier only · Zinger SKU · Buy 2 get second free · App and Kiosk channels</div>
-      </div>
-      <div style="display:flex;gap:0.4rem;margin-left:auto;flex-wrap:wrap">
-        <span class="tag tag-purple">Gold tier</span><span class="tag tag-blue">BOGO</span><span class="tag tag-cyan">App + Kiosk</span>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-      <div>
-        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem">Business Rule</div>
-        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1rem;font-size:0.8rem;line-height:1.8">
-          <div style="color:var(--muted)">IF</div>
-          <div>Profile.Attributes.loyaltyTier == <span class="hl-purple">"Gold"</span></div>
-          <div>AND CartItem.SKU == <span class="hl-cyan">"KFC-TH-ZNG-001"</span></div>
-          <div>AND CartItem.Quantity ≥ <span class="hl-yellow">2</span></div>
-          <div>AND channel IN <span class="hl-cyan">["app","kiosk"]</span></div>
-          <div style="color:var(--muted);margin-top:0.4rem">THEN</div>
-          <div>setDiscountPerItem <span class="hl-green">(second unit free)</span></div>
-        </div>
-      </div>
-      <div>
-        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem">T1 Response</div>
-        <div class="code-block" style="margin:0">
-          <pre style="font-size:0.71rem">{
-  <span class="c-key">"effects"</span>: [{
-    <span class="c-key">"effectType"</span>: <span class="c-str">"setDiscountPerItem"</span>,
-    <span class="c-key">"ruleName"</span>:   <span class="c-str">"Gold BOGO Zinger"</span>,
-    <span class="c-key">"props"</span>: {
-      <span class="c-key">"name"</span>:        <span class="c-str">"Gold Buy 1 Get 1 Free"</span>,
-      <span class="c-key">"value"</span>:       <span class="c-num">89.00</span>,  <span class="c-comment">// unit price</span>
-      <span class="c-key">"position"</span>:    <span class="c-num">0</span>,      <span class="c-comment">// cartItems[0]</span>
-      <span class="c-key">"subPosition"</span>: <span class="c-num">1</span>       <span class="c-comment">// second unit</span>
-    }
-  }]
-}
-<span class="c-comment">// 2 × ฿89 = ฿178 → pays ฿89</span></pre>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- WEBHOOKS -->
 <section id="webhooks" data-reveal>
   <div class="section-label">Customisable Webhooks</div>
@@ -2799,13 +3053,7 @@ footer a{color:var(--blue2);text-decoration:none}
         <div class="webhook-desc">T1 rule detects customer lapsed >90 days on next purchase. Webhook fires to BRAZE with lapsed customer flag. BRAZE triggers "Welcome back" campaign with a goodwill offer to re-activate the member.</div>
       </div>
     </div>
-    <div class="webhook-row">
-      <div class="webhook-arrow">→ 3P API</div>
-      <div class="webhook-body">
-        <div class="webhook-title">🌐 Referral Confirmation → 3P API</div>
-        <div class="webhook-desc">When a referred customer completes their first order, T1 fires a webhook via the 3P API path to credit the referrer's bonus points and notify BRAZE to send the referrer a confirmation push.</div>
-      </div>
-    </div>
+
   </div>
 
   <div class="code-block" style="margin-top:1.5rem" data-reveal>
@@ -2961,6 +3209,8 @@ footer a{color:var(--blue2);text-decoration:none}
 </section>
 
 
+
+<!-- FOOTER -->
 <!-- FOOTER -->
 <!-- FOOTER -->
 <footer>
@@ -3011,3 +3261,4 @@ function setTheme(t){
 </script>
 </body>
 </html>
+
